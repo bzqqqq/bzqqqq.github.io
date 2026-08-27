@@ -1,0 +1,1046 @@
+// 全局变量
+const ADMIN_PASSWORD = '888888';
+let isAdmin = false;
+let currentSection = 'home';
+let editingPost = null;
+let selectedTag = null;
+
+// 页面加载完成后执行
+document.addEventListener('DOMContentLoaded', () => {
+    initializeApp();
+});
+
+// 初始化应用
+function initializeApp() {
+    loadUserProfile();
+    setupEventListeners();
+    loadPosts();
+    loadTags();
+    showSection('home');
+}
+
+// 加载用户资料
+function loadUserProfile() {
+    const profile = JSON.parse(localStorage.getItem('profile')) || {
+        username: '博主',
+        bio: '这是一个个人博客，欢迎访问！',
+        avatar: 'https://via.placeholder.com/150'
+    };
+    
+    document.getElementById('profile-username').textContent = profile.username;
+    document.getElementById('profile-bio').textContent = profile.bio;
+    document.getElementById('profile-avatar').src = profile.avatar;
+}
+
+// 设置事件监听器
+function setupEventListeners() {
+    // 导航事件
+    document.getElementById('home-nav').addEventListener('click', () => showSection('home'));
+    document.getElementById('posts-nav').addEventListener('click', () => showSection('posts'));
+    document.getElementById('dynamics-nav').addEventListener('click', () => showSection('dynamics'));
+    
+    // 管理员模式
+    document.getElementById('admin-mode-btn').addEventListener('click', toggleAdminLogin);
+    document.getElementById('admin-form').addEventListener('submit', handleAdminLogin);
+    
+    // 个人资料编辑
+    document.getElementById('edit-profile-btn').addEventListener('click', showProfileEditMode);
+    document.getElementById('save-profile-btn').addEventListener('click', saveProfile);
+    document.getElementById('cancel-profile-btn').addEventListener('click', cancelProfileEdit);
+    document.getElementById('avatar-upload').addEventListener('change', handleAvatarUpload);
+    
+    // 帖子相关
+    document.getElementById('new-post-btn').addEventListener('click', showNewPostForm);
+    document.getElementById('post-form').addEventListener('submit', handlePostSubmit);
+    document.getElementById('cancel-post-btn').addEventListener('click', hidePostForm);
+    document.getElementById('insert-image-btn').addEventListener('click', () => document.getElementById('image-upload').click());
+    document.getElementById('image-upload').addEventListener('change', handleImageUpload);
+    document.getElementById('back-to-posts-btn').addEventListener('click', () => showSection('posts'));
+    
+    // 评论相关
+    document.getElementById('comment-form').addEventListener('submit', handleCommentSubmit);
+    
+    // 分享按钮
+    document.getElementById('share-wechat-btn').addEventListener('click', () => sharePost('wechat'));
+    document.getElementById('share-weibo-btn').addEventListener('click', () => sharePost('weibo'));
+}
+
+// 显示指定区域
+function showSection(section) {
+    currentSection = section;
+    
+    // 隐藏所有区域
+    document.getElementById('home-section').classList.add('d-none');
+    document.getElementById('posts-section').classList.add('d-none');
+    document.getElementById('dynamics-section').classList.add('d-none');
+    document.getElementById('post-form-section').classList.add('d-none');
+    document.getElementById('post-detail-section').classList.add('d-none');
+    document.getElementById('pending-section').classList.add('d-none');
+    
+    // 移除导航链接的active类
+    document.getElementById('home-nav').classList.remove('active');
+    document.getElementById('posts-nav').classList.remove('active');
+    document.getElementById('dynamics-nav').classList.remove('active');
+    
+    // 显示指定区域并高亮对应导航
+    switch (section) {
+        case 'home':
+            document.getElementById('home-section').classList.remove('d-none');
+            document.getElementById('home-nav').classList.add('active');
+            break;
+        case 'posts':
+            document.getElementById('posts-section').classList.remove('d-none');
+            document.getElementById('posts-nav').classList.add('active');
+            loadPosts();
+            break;
+        case 'dynamics':
+            document.getElementById('dynamics-section').classList.remove('d-none');
+            document.getElementById('dynamics-nav').classList.add('active');
+            loadDynamics();
+            break;
+        case 'post-form':
+            document.getElementById('post-form-section').classList.remove('d-none');
+            break;
+        case 'post-detail':
+            document.getElementById('post-detail-section').classList.remove('d-none');
+            break;
+        case 'pending':
+            if (isAdmin) {
+                document.getElementById('pending-section').classList.remove('d-none');
+                loadPendingItems();
+            } else {
+                showSection('home');
+            }
+            break;
+    }
+    
+    // 管理员模式下显示待审核按钮
+    updateAdminUI();
+}
+
+// 显示消息
+function showMessage(message, type = 'success') {
+    const messageContainer = document.getElementById('message-container');
+    messageContainer.textContent = message;
+    messageContainer.className = `alert alert-${type} mb-3`;
+    messageContainer.classList.remove('d-none');
+    
+    setTimeout(() => {
+        messageContainer.classList.add('d-none');
+    }, 3000);
+}
+
+// 数据操作函数
+function getPosts() {
+    return JSON.parse(localStorage.getItem('posts')) || [];
+}
+
+function savePosts(posts) {
+    localStorage.setItem('posts', JSON.stringify(posts));
+}
+
+function getComments() {
+    return JSON.parse(localStorage.getItem('comments')) || {};
+}
+
+function saveComments(comments) {
+    localStorage.setItem('comments', JSON.stringify(comments));
+}
+
+// 生成唯一ID
+function generateId() {
+    return Date.now().toString(36) + Math.random().toString(36).substring(2);
+}
+
+// 格式化日期
+function formatDate(timestamp) {
+    const date = new Date(timestamp);
+    return `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+}
+
+// 切换管理员登录弹窗
+function toggleAdminLogin() {
+    if (isAdmin) {
+        isAdmin = false;
+        updateAdminUI();
+        showMessage('已退出管理模式');
+    } else {
+        const adminModal = new bootstrap.Modal(document.getElementById('admin-modal'));
+        adminModal.show();
+    }
+}
+
+// 处理管理员登录
+function handleAdminLogin(event) {
+    event.preventDefault();
+    const password = document.getElementById('admin-password').value;
+    
+    if (password === ADMIN_PASSWORD) {
+        isAdmin = true;
+        updateAdminUI();
+        bootstrap.Modal.getInstance(document.getElementById('admin-modal')).hide();
+        document.getElementById('admin-password').value = '';
+        showMessage('已进入管理模式');
+    } else {
+        showMessage('密码错误', 'danger');
+    }
+}
+
+// 更新管理员界面
+function updateAdminUI() {
+    // 更新按钮文本
+    const adminBtn = document.getElementById('admin-mode-btn');
+    adminBtn.textContent = isAdmin ? '退出管理模式' : '进入管理模式';
+    adminBtn.classList.toggle('btn-outline-primary', !isAdmin);
+    adminBtn.classList.toggle('btn-outline-danger', isAdmin);
+    
+    // 显示/隐藏编辑资料按钮
+    document.getElementById('edit-profile-btn').classList.toggle('d-none', !isAdmin);
+    
+    // 更新邮箱字段
+    const emailField = document.getElementById('email-field');
+    if (emailField) {
+        emailField.classList.toggle('d-none', isAdmin);
+    }
+    
+    const commentEmailField = document.getElementById('comment-email-field');
+    if (commentEmailField) {
+        commentEmailField.classList.toggle('d-none', isAdmin);
+    }
+    
+    // 重新加载帖子列表
+    if (currentSection === 'posts') {
+        loadPosts();
+    } else if (currentSection === 'post-detail') {
+        const postId = document.querySelector('#post-detail-section').dataset.postId;
+        if (postId) {
+            showPostDetail(postId);
+        }
+    }
+}
+
+// 加载帖子列表
+function loadPosts() {
+    const postsContainer = document.getElementById('posts-container');
+    postsContainer.innerHTML = '';
+    
+    let posts = getPosts();
+    
+    // 如果不是管理员，只显示已审核的帖子
+    if (!isAdmin) {
+        posts = posts.filter(post => post.approved);
+    }
+    
+    // 标签筛选
+    if (selectedTag) {
+        posts = posts.filter(post => post.tags.includes(selectedTag));
+    }
+    
+    // 按日期降序排序
+    posts.sort((a, b) => b.timestamp - a.timestamp);
+    
+    if (posts.length === 0) {
+        postsContainer.innerHTML = '<div class="alert alert-info">暂无帖子</div>';
+        return;
+    }
+    
+    // 创建帖子卡片
+    posts.forEach(post => {
+        const postCard = document.createElement('div');
+        postCard.className = 'card post-card mb-4';
+        
+        // 添加待审核标记
+        if (!post.approved) {
+            postCard.classList.add('pending-item');
+        }
+        
+        // 生成标签HTML
+        const tagsHtml = post.tags.map(tag => 
+            `<span class="badge bg-primary tag-badge" data-tag="${tag}">${tag}</span>`
+        ).join(' ');
+        
+        postCard.innerHTML = `
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">${post.title}</h5>
+                <span class="highlight-date">${formatDate(post.timestamp)}</span>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <small class="text-muted">由 ${post.email || '管理员'} 发布</small>
+                    ${!post.approved ? '<span class="badge bg-warning ms-2">待审核</span>' : ''}
+                </div>
+                <div class="mb-3">${tagsHtml}</div>
+                <p class="card-text">${post.content.substring(0, 200)}${post.content.length > 200 ? '...' : ''}</p>
+                <div class="d-flex justify-content-between align-items-center">
+                    <button class="btn btn-sm btn-primary view-post-btn" data-id="${post.id}">查看详情</button>
+                    <div class="admin-actions ${isAdmin ? '' : 'd-none'}">
+                        ${!post.approved ? 
+                            `<button class="btn btn-sm btn-success approve-post-btn" data-id="${post.id}">审核通过</button>` : ''}
+                        <button class="btn btn-sm btn-danger delete-post-btn" data-id="${post.id}">删除</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // 添加事件监听器
+        postCard.querySelector('.view-post-btn').addEventListener('click', () => showPostDetail(post.id));
+        
+        if (isAdmin) {
+            const deleteBtn = postCard.querySelector('.delete-post-btn');
+            if (deleteBtn) {
+                deleteBtn.addEventListener('click', () => deletePost(post.id));
+            }
+            
+            const approveBtn = postCard.querySelector('.approve-post-btn');
+            if (approveBtn) {
+                approveBtn.addEventListener('click', () => approvePost(post.id));
+            }
+            
+            const tagBadges = postCard.querySelectorAll('.tag-badge');
+            tagBadges.forEach(badge => {
+                badge.addEventListener('click', () => filterByTag(badge.dataset.tag));
+            });
+        }
+        
+        postsContainer.appendChild(postCard);
+    });
+}
+
+// 加载动态（最新5篇帖子）
+function loadDynamics() {
+    const dynamicsContainer = document.getElementById('dynamics-container');
+    dynamicsContainer.innerHTML = '';
+    
+    let posts = getPosts();
+    
+    // 非管理员只看已审核的
+    if (!isAdmin) {
+        posts = posts.filter(post => post.approved);
+    }
+    
+    // 按日期排序并获取前5篇
+    posts.sort((a, b) => b.timestamp - a.timestamp);
+    posts = posts.slice(0, 5);
+    
+    if (posts.length === 0) {
+        dynamicsContainer.innerHTML = '<div class="alert alert-info">暂无动态</div>';
+        return;
+    }
+    
+    posts.forEach(post => {
+        const dynamicCard = document.createElement('div');
+        dynamicCard.className = 'card post-card mb-4';
+        
+        dynamicCard.innerHTML = `
+            <div class="card-body">
+                <h5 class="card-title">${post.title}</h5>
+                <div class="mb-2">
+                    <small class="text-muted">发布于 ${formatDate(post.timestamp)}</small>
+                </div>
+                <p class="card-text">${post.content.substring(0, 100)}${post.content.length > 100 ? '...' : ''}</p>
+                <button class="btn btn-sm btn-primary view-post-btn" data-id="${post.id}">查看详情</button>
+            </div>
+        `;
+        
+        dynamicCard.querySelector('.view-post-btn').addEventListener('click', () => showPostDetail(post.id));
+        dynamicsContainer.appendChild(dynamicCard);
+    });
+}
+
+// 加载标签列表
+function loadTags() {
+    const tagsList = document.getElementById('tags-list');
+    tagsList.innerHTML = '';
+    
+    // 获取所有标签及其数量
+    const tagCounts = {};
+    const posts = getPosts().filter(post => isAdmin || post.approved);
+    
+    posts.forEach(post => {
+        post.tags.forEach(tag => {
+            tagCounts[tag] = (tagCounts[tag] || 0) + 1;
+        });
+    });
+    
+    // 如果没有标签
+    if (Object.keys(tagCounts).length === 0) {
+        tagsList.innerHTML = '<div class="text-muted">暂无标签</div>';
+        return;
+    }
+    
+    // 创建标签列表
+    Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).forEach(([tag, count]) => {
+        const tagElement = document.createElement('span');
+        tagElement.className = `badge ${selectedTag === tag ? 'bg-primary' : 'bg-secondary'} me-2 mb-2`;
+        tagElement.textContent = `${tag} (${count})`;
+        tagElement.style.cursor = 'pointer';
+        
+        tagElement.addEventListener('click', () => filterByTag(tag));
+        tagsList.appendChild(tagElement);
+    });
+    
+    // 添加"显示全部"选项
+    if (selectedTag) {
+        const allTagsElement = document.createElement('div');
+        allTagsElement.className = 'mt-2';
+        allTagsElement.innerHTML = '<button class="btn btn-sm btn-outline-primary">显示全部</button>';
+        allTagsElement.querySelector('button').addEventListener('click', () => filterByTag(null));
+        tagsList.appendChild(allTagsElement);
+    }
+}
+
+// 按标签筛选
+function filterByTag(tag) {
+    selectedTag = tag === selectedTag ? null : tag;
+    loadPosts();
+    loadTags();
+}
+
+// 显示帖子详情
+function showPostDetail(postId) {
+    const posts = getPosts();
+    const post = posts.find(p => p.id === postId);
+    
+    if (!post) {
+        showMessage('帖子不存在', 'danger');
+        return;
+    }
+    
+    // 如果帖子未审核且非管理员，不允许查看
+    if (!post.approved && !isAdmin) {
+        showMessage('该帖子正在审核中', 'warning');
+        return;
+    }
+    
+    // 设置帖子ID
+    document.querySelector('#post-detail-section').dataset.postId = postId;
+    
+    // 填充帖子信息
+    document.getElementById('detail-title').textContent = post.title;
+    document.getElementById('detail-meta').textContent = `由 ${post.email || '管理员'} 发布于 ${formatDate(post.timestamp)}`;
+    
+    // 渲染标签
+    const tagsContainer = document.getElementById('detail-tags');
+    tagsContainer.innerHTML = '';
+    post.tags.forEach(tag => {
+        const tagBadge = document.createElement('span');
+        tagBadge.className = 'badge bg-primary me-1';
+        tagBadge.textContent = tag;
+        tagsContainer.appendChild(tagBadge);
+    });
+    
+    // 渲染内容（使用marked.js和DOMPurify处理Markdown和防XSS）
+    const contentContainer = document.getElementById('detail-content');
+    const renderedContent = marked.parse(post.content);
+    contentContainer.innerHTML = DOMPurify.sanitize(renderedContent);
+    
+    // 高亮代码块
+    contentContainer.querySelectorAll('pre code').forEach(block => {
+        hljs.highlightElement(block);
+    });
+    
+    // 管理员操作按钮
+    document.getElementById('edit-post-btn').classList.toggle('d-none', !isAdmin);
+    document.getElementById('delete-post-btn').classList.toggle('d-none', !isAdmin);
+    
+    if (isAdmin) {
+        document.getElementById('edit-post-btn').onclick = () => editPost(postId);
+        document.getElementById('delete-post-btn').onclick = () => {
+            if (confirm('确定要删除这篇帖子吗？')) {
+                deletePost(postId);
+                showSection('posts');
+            }
+        };
+    }
+    
+    // 加载评论
+    loadComments(postId);
+    
+    // 显示详情区域
+    showSection('post-detail');
+}
+
+// 显示新建帖子表单
+function showNewPostForm() {
+    // 重置表单
+    document.getElementById('post-form-title').textContent = '发布新帖子';
+    document.getElementById('post-id').value = '';
+    document.getElementById('post-title').value = '';
+    document.getElementById('post-tags').value = '';
+    document.getElementById('post-content').value = '';
+    
+    if (!isAdmin) {
+        document.getElementById('post-email').value = '';
+        document.getElementById('email-field').classList.remove('d-none');
+    } else {
+        document.getElementById('email-field').classList.add('d-none');
+    }
+    
+    editingPost = null;
+    showSection('post-form');
+}
+
+// 隐藏帖子表单
+function hidePostForm() {
+    showSection(currentSection === 'post-form' ? 'posts' : currentSection);
+}
+
+// 编辑帖子
+function editPost(postId) {
+    const posts = getPosts();
+    const post = posts.find(p => p.id === postId);
+    
+    if (!post) {
+        showMessage('帖子不存在', 'danger');
+        return;
+    }
+    
+    // 填充表单
+    document.getElementById('post-form-title').textContent = '编辑帖子';
+    document.getElementById('post-id').value = post.id;
+    document.getElementById('post-title').value = post.title;
+    document.getElementById('post-tags').value = post.tags.join(', ');
+    document.getElementById('post-content').value = post.content;
+    document.getElementById('email-field').classList.add('d-none');
+    
+    editingPost = post;
+    showSection('post-form');
+}
+
+// 处理帖子提交
+function handlePostSubmit(event) {
+    event.preventDefault();
+    
+    const postId = document.getElementById('post-id').value;
+    const title = document.getElementById('post-title').value.trim();
+    const content = document.getElementById('post-content').value.trim();
+    const tagsInput = document.getElementById('post-tags').value.trim();
+    const tags = tagsInput ? tagsInput.split(',').map(tag => tag.trim()).filter(tag => tag) : [];
+    
+    if (!title || !content) {
+        showMessage('标题和内容不能为空', 'danger');
+        return;
+    }
+    
+    let email = '';
+    if (!isAdmin) {
+        email = document.getElementById('post-email').value.trim();
+        if (!email) {
+            showMessage('请填写邮箱', 'danger');
+            return;
+        }
+    }
+    
+    const posts = getPosts();
+    
+    if (postId && editingPost) {
+        // 更新帖子
+        const postIndex = posts.findIndex(p => p.id === postId);
+        if (postIndex !== -1) {
+            posts[postIndex].title = title;
+            posts[postIndex].content = content;
+            posts[postIndex].tags = tags;
+            
+            savePosts(posts);
+            showMessage('帖子已更新');
+            showPostDetail(postId);
+        }
+    } else {
+        // 新建帖子
+        const newPost = {
+            id: generateId(),
+            title,
+            content,
+            tags,
+            email,
+            timestamp: Date.now(),
+            approved: isAdmin // 管理员发布的帖子自动审核通过
+        };
+        
+        posts.push(newPost);
+        savePosts(posts);
+        showMessage(isAdmin ? '帖子已发布' : '帖子已提交，等待审核', 'success');
+        showSection('posts');
+    }
+    
+    loadTags();
+}
+
+// 删除帖子
+function deletePost(postId) {
+    if (!isAdmin) {
+        showMessage('没有权限执行此操作', 'danger');
+        return;
+    }
+    
+    const posts = getPosts();
+    const filteredPosts = posts.filter(post => post.id !== postId);
+    
+    savePosts(filteredPosts);
+    
+    // 同时删除相关评论
+    const comments = getComments();
+    delete comments[postId];
+    saveComments(comments);
+    
+    showMessage('帖子已删除');
+    loadPosts();
+    loadTags();
+}
+
+// 审核帖子
+function approvePost(postId) {
+    if (!isAdmin) {
+        showMessage('没有权限执行此操作', 'danger');
+        return;
+    }
+    
+    const posts = getPosts();
+    const post = posts.find(p => p.id === postId);
+    
+    if (post) {
+        post.approved = true;
+        savePosts(posts);
+        showMessage('帖子已审核通过');
+        loadPosts();
+        
+        if (currentSection === 'pending') {
+            loadPendingItems();
+        }
+    }
+}
+
+// 处理图片上传
+function handleImageUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    if (!file.type.startsWith('image/')) {
+        showMessage('请选择图片文件', 'warning');
+        return;
+    }
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const textarea = document.getElementById('post-content');
+        const imageMarkdown = `![${file.name}](${e.target.result})`;
+        
+        // 在光标位置插入图片
+        const cursorPos = textarea.selectionStart;
+        const textBefore = textarea.value.substring(0, cursorPos);
+        const textAfter = textarea.value.substring(cursorPos);
+        
+        textarea.value = textBefore + imageMarkdown + textAfter;
+        textarea.focus();
+        textarea.selectionStart = cursorPos + imageMarkdown.length;
+        textarea.selectionEnd = cursorPos + imageMarkdown.length;
+    };
+    
+    reader.readAsDataURL(file);
+    event.target.value = ''; // 重置input，允许再次选择同一文件
+}
+
+// 加载评论
+function loadComments(postId) {
+    const commentsContainer = document.getElementById('comments-container');
+    commentsContainer.innerHTML = '';
+    
+    const allComments = getComments();
+    const postComments = allComments[postId] || [];
+    
+    // 非管理员只看已审核的评论
+    const filteredComments = isAdmin ? postComments : postComments.filter(comment => comment.approved);
+    
+    if (filteredComments.length === 0) {
+        commentsContainer.innerHTML = '<div class="text-muted mb-3">暂无评论</div>';
+        return;
+    }
+    
+    // 按时间排序
+    filteredComments.sort((a, b) => b.timestamp - a.timestamp);
+    
+    filteredComments.forEach(comment => {
+        const commentElement = document.createElement('div');
+        commentElement.className = 'card mb-3';
+        
+        if (!comment.approved) {
+            commentElement.classList.add('pending-item');
+        }
+        
+        commentElement.innerHTML = `
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <span class="fw-bold">${comment.email || '管理员'}</span>
+                        <small class="text-muted ms-2">${formatDate(comment.timestamp)}</small>
+                        ${!comment.approved ? '<span class="badge bg-warning ms-2">待审核</span>' : ''}
+                    </div>
+                    <div class="admin-actions ${isAdmin ? '' : 'd-none'}">
+                        ${!comment.approved ? 
+                            `<button class="btn btn-sm btn-success approve-comment-btn" data-id="${comment.id}">审核通过</button>` : ''}
+                        <button class="btn btn-sm btn-danger delete-comment-btn" data-id="${comment.id}">删除</button>
+                    </div>
+                </div>
+                <p class="card-text">${comment.content}</p>
+            </div>
+        `;
+        
+        // 添加管理员操作事件
+        if (isAdmin) {
+            const approveBtn = commentElement.querySelector('.approve-comment-btn');
+            if (approveBtn) {
+                approveBtn.addEventListener('click', () => approveComment(postId, comment.id));
+            }
+            
+            const deleteBtn = commentElement.querySelector('.delete-comment-btn');
+            if (deleteBtn) {
+                deleteBtn.addEventListener('click', () => deleteComment(postId, comment.id));
+            }
+        }
+        
+        commentsContainer.appendChild(commentElement);
+    });
+}
+
+// 处理评论提交
+function handleCommentSubmit(event) {
+    event.preventDefault();
+    
+    const postId = document.querySelector('#post-detail-section').dataset.postId;
+    const content = document.getElementById('comment-content').value.trim();
+    
+    if (!content) {
+        showMessage('评论内容不能为空', 'danger');
+        return;
+    }
+    
+    let email = '';
+    if (!isAdmin) {
+        email = document.getElementById('comment-email').value.trim();
+        if (!email) {
+            showMessage('请填写邮箱', 'danger');
+            return;
+        }
+    }
+    
+    // 创建新评论
+    const newComment = {
+        id: generateId(),
+        content,
+        email,
+        timestamp: Date.now(),
+        approved: isAdmin // 管理员评论自动通过
+    };
+    
+    // 保存评论
+    const allComments = getComments();
+    if (!allComments[postId]) {
+        allComments[postId] = [];
+    }
+    allComments[postId].push(newComment);
+    saveComments(allComments);
+    
+    // 清空表单
+    document.getElementById('comment-content').value = '';
+    if (!isAdmin) {
+        document.getElementById('comment-email').value = '';
+    }
+    
+    showMessage(isAdmin ? '评论已发布' : '评论已提交，等待审核', 'success');
+    loadComments(postId);
+    
+    if (isAdmin && currentSection === 'pending') {
+        loadPendingItems();
+    }
+}
+
+// 删除评论
+function deleteComment(postId, commentId) {
+    if (!isAdmin) {
+        showMessage('没有权限执行此操作', 'danger');
+        return;
+    }
+    
+    const allComments = getComments();
+    if (allComments[postId]) {
+        allComments[postId] = allComments[postId].filter(comment => comment.id !== commentId);
+        saveComments(allComments);
+        showMessage('评论已删除');
+        loadComments(postId);
+        
+        if (currentSection === 'pending') {
+            loadPendingItems();
+        }
+    }
+}
+
+// 审核评论
+function approveComment(postId, commentId) {
+    if (!isAdmin) {
+        showMessage('没有权限执行此操作', 'danger');
+        return;
+    }
+    
+    const allComments = getComments();
+    if (allComments[postId]) {
+        const comment = allComments[postId].find(c => c.id === commentId);
+        if (comment) {
+            comment.approved = true;
+            saveComments(allComments);
+            showMessage('评论已审核通过');
+            loadComments(postId);
+            
+            if (currentSection === 'pending') {
+                loadPendingItems();
+            }
+        }
+    }
+}
+
+// 加载待审核内容
+function loadPendingItems() {
+    if (!isAdmin) {
+        showMessage('没有权限访问此页面', 'danger');
+        showSection('home');
+        return;
+    }
+    
+    loadPendingPosts();
+    loadPendingComments();
+}
+
+// 加载待审核帖子
+function loadPendingPosts() {
+    const pendingPostsContainer = document.getElementById('pending-posts-container');
+    pendingPostsContainer.innerHTML = '';
+    
+    const pendingPosts = getPosts().filter(post => !post.approved);
+    
+    if (pendingPosts.length === 0) {
+        pendingPostsContainer.innerHTML = '<div class="alert alert-info">没有待审核的帖子</div>';
+        return;
+    }
+    
+    pendingPosts.forEach(post => {
+        const postElement = document.createElement('div');
+        postElement.className = 'card mb-3 pending-item';
+        
+        postElement.innerHTML = `
+            <div class="card-body">
+                <h5 class="card-title">${post.title}</h5>
+                <div class="mb-2">
+                    <small class="text-muted">由 ${post.email} 于 ${formatDate(post.timestamp)} 发布</small>
+                </div>
+                <p class="card-text">${post.content.substring(0, 150)}${post.content.length > 150 ? '...' : ''}</p>
+                <div class="d-flex">
+                    <button class="btn btn-sm btn-primary me-2 view-post-btn" data-id="${post.id}">查看详情</button>
+                    <button class="btn btn-sm btn-success me-2 approve-post-btn" data-id="${post.id}">审核通过</button>
+                    <button class="btn btn-sm btn-danger delete-post-btn" data-id="${post.id}">删除</button>
+                </div>
+            </div>
+        `;
+        
+        postElement.querySelector('.view-post-btn').addEventListener('click', () => showPostDetail(post.id));
+        postElement.querySelector('.approve-post-btn').addEventListener('click', () => approvePost(post.id));
+        postElement.querySelector('.delete-post-btn').addEventListener('click', () => {
+            if (confirm('确定要删除这篇帖子吗？')) {
+                deletePost(post.id);
+                loadPendingPosts();
+            }
+        });
+        
+        pendingPostsContainer.appendChild(postElement);
+    });
+}
+
+// 加载待审核评论
+function loadPendingComments() {
+    const pendingCommentsContainer = document.getElementById('pending-comments-container');
+    pendingCommentsContainer.innerHTML = '';
+    
+    const allComments = getComments();
+    let pendingComments = [];
+    
+    // 收集所有待审核评论
+    Object.entries(allComments).forEach(([postId, comments]) => {
+        comments.filter(comment => !comment.approved).forEach(comment => {
+            pendingComments.push({
+                postId,
+                comment
+            });
+        });
+    });
+    
+    if (pendingComments.length === 0) {
+        pendingCommentsContainer.innerHTML = '<div class="alert alert-info">没有待审核的评论</div>';
+        return;
+    }
+    
+    // 查找帖子标题
+    const posts = getPosts();
+    
+    pendingComments.forEach(({ postId, comment }) => {
+        const post = posts.find(p => p.id === postId);
+        const postTitle = post ? post.title : '未知帖子';
+        
+        const commentElement = document.createElement('div');
+        commentElement.className = 'card mb-3 pending-item';
+        
+        commentElement.innerHTML = `
+            <div class="card-body">
+                <div class="mb-2">
+                    <small class="text-muted">由 ${comment.email} 于 ${formatDate(comment.timestamp)} 发布在《${postTitle}》</small>
+                </div>
+                <p class="card-text">${comment.content}</p>
+                <div class="d-flex">
+                    <button class="btn btn-sm btn-primary me-2 view-comment-post-btn" data-id="${postId}">查看帖子</button>
+                    <button class="btn btn-sm btn-success me-2 approve-comment-btn" data-postid="${postId}" data-id="${comment.id}">审核通过</button>
+                    <button class="btn btn-sm btn-danger delete-comment-btn" data-postid="${postId}" data-id="${comment.id}">删除</button>
+                </div>
+            </div>
+        `;
+        
+        commentElement.querySelector('.view-comment-post-btn').addEventListener('click', () => showPostDetail(postId));
+        commentElement.querySelector('.approve-comment-btn').addEventListener('click', () => approveComment(postId, comment.id));
+        commentElement.querySelector('.delete-comment-btn').addEventListener('click', () => {
+            if (confirm('确定要删除这条评论吗？')) {
+                deleteComment(postId, comment.id);
+                loadPendingComments();
+            }
+        });
+        
+        pendingCommentsContainer.appendChild(commentElement);
+    });
+}
+
+// 个人资料编辑相关功能
+function showProfileEditMode() {
+    if (!isAdmin) {
+        showMessage('没有权限编辑个人资料', 'danger');
+        return;
+    }
+    
+    const profile = JSON.parse(localStorage.getItem('profile')) || {
+        username: '博主',
+        bio: '这是一个个人博客，欢迎访问！',
+        avatar: 'https://via.placeholder.com/150'
+    };
+    
+    // 显示编辑表单
+    document.getElementById('profile-username').innerHTML = `<input type="text" class="form-control" id="username-input" value="${profile.username}">`;
+    document.getElementById('profile-bio').innerHTML = `<textarea class="form-control" id="bio-input" rows="3">${profile.bio}</textarea>`;
+    document.getElementById('avatar-edit-overlay').classList.remove('d-none');
+    
+    // 显示保存/取消按钮
+    document.getElementById('edit-profile-btn').classList.add('d-none');
+    document.getElementById('save-profile-btn').classList.remove('d-none');
+    document.getElementById('cancel-profile-btn').classList.remove('d-none');
+}
+
+// 保存个人资料
+function saveProfile() {
+    if (!isAdmin) {
+        showMessage('没有权限编辑个人资料', 'danger');
+        return;
+    }
+    
+    const username = document.getElementById('username-input').value.trim();
+    const bio = document.getElementById('bio-input').value.trim();
+    const avatar = document.getElementById('profile-avatar').src;
+    
+    if (!username) {
+        showMessage('用户名不能为空', 'danger');
+        return;
+    }
+    
+    const profile = {
+        username,
+        bio,
+        avatar
+    };
+    
+    localStorage.setItem('profile', JSON.stringify(profile));
+    showMessage('个人资料已更新');
+    cancelProfileEdit();
+}
+
+// 取消个人资料编辑
+function cancelProfileEdit() {
+    // 重新加载个人资料
+    loadUserProfile();
+    
+    // 隐藏编辑控件
+    document.getElementById('avatar-edit-overlay').classList.add('d-none');
+    document.getElementById('edit-profile-btn').classList.remove('d-none');
+    document.getElementById('save-profile-btn').classList.add('d-none');
+    document.getElementById('cancel-profile-btn').classList.add('d-none');
+}
+
+// 处理头像上传
+function handleAvatarUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    if (!file.type.startsWith('image/')) {
+        showMessage('请选择图片文件', 'warning');
+        return;
+    }
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        document.getElementById('profile-avatar').src = e.target.result;
+    };
+    
+    reader.readAsDataURL(file);
+}
+
+// 分享帖子
+function sharePost(platform) {
+    const postId = document.querySelector('#post-detail-section').dataset.postId;
+    const posts = getPosts();
+    const post = posts.find(p => p.id === postId);
+    
+    if (!post) return;
+    
+    const shareTitle = post.title;
+    const pageUrl = window.location.href.split('#')[0] + '#post=' + postId;
+    const shareModal = new bootstrap.Modal(document.getElementById('share-modal'));
+    
+    // 清除之前的二维码
+    document.getElementById('qrcode-container').innerHTML = '';
+    
+    // 设置标题
+    document.getElementById('share-modal-title').textContent = '分享到' + (platform === 'wechat' ? '微信' : '微博');
+    
+    // 生成二维码
+    if (platform === 'wechat') {
+        // 直接生成页面链接的二维码
+        new QRCode(document.getElementById('qrcode-container'), {
+            text: pageUrl,
+            width: 200,
+            height: 200
+        });
+    } else if (platform === 'weibo') {
+        // 生成微博分享链接的二维码
+        const weiboUrl = `https://service.weibo.com/share/share.php?url=${encodeURIComponent(pageUrl)}&title=${encodeURIComponent(shareTitle)}`;
+        new QRCode(document.getElementById('qrcode-container'), {
+            text: weiboUrl,
+            width: 200,
+            height: 200
+        });
+    }
+    
+    shareModal.show();
+}
+
+// 初始化时检查URL中是否有要直接展示的帖子
+window.addEventListener('hashchange', checkUrlHash);
+function checkUrlHash() {
+    const hash = window.location.hash;
+    if (hash.startsWith('#post=')) {
+        const postId = hash.substring(6);
+        showPostDetail(postId);
+    }
+}
+// 页面初始化时检查
+setTimeout(checkUrlHash, 100); 

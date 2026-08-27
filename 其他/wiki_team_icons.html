@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>维基百科球队图标</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .icon-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .team-icon {
+            border: 1px solid #ccc;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .team-icon img {
+            max-width: 150px;
+            height: 150px;
+            object-fit: contain;
+            margin-bottom: 10px;
+        }
+        .team-icon h3 {
+            margin: 10px 0;
+        }
+        .instructions {
+            background-color: #f0f8ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #4682b4;
+        }
+        .save-button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>维基百科球队图标</h1>
+    
+    <div class="instructions">
+        <h2>使用说明：</h2>
+        <ol>
+            <li>查看下方显示的球队图标</li>
+            <li>右键点击图标，选择"图片另存为..."</li>
+            <li>将图片保存到项目的 images 文件夹</li>
+            <li>确保使用正确的文件名（如下所示）</li>
+        </ol>
+    </div>
+    
+    <div class="icon-container">
+        <div class="team-icon">
+            <img src="https://upload.wikimedia.org/wikipedia/zh/e/eb/Manchester_City_FC_badge.svg" alt="曼城">
+            <h3>曼城 (Manchester City)</h3>
+            <p>保存为: <strong>mancity.png</strong></p>
+        </div>
+        
+        <div class="team-icon">
+            <img src="https://upload.wikimedia.org/wikipedia/zh/c/c7/Logo_Real_Madrid.svg" alt="皇家马德里">
+            <h3>皇家马德里 (Real Madrid)</h3>
+            <p>保存为: <strong>realmadrid.png</strong></p>
+        </div>
+        
+        <div class="team-icon">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/1/1b/FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg" alt="拜仁慕尼黑">
+            <h3>拜仁慕尼黑 (Bayern Munich)</h3>
+            <p>保存为: <strong>bayern.png</strong></p>
+        </div>
+        
+        <div class="team-icon">
+            <img src="https://upload.wikimedia.org/wikipedia/zh/a/a7/Paris_Saint-Germain_F.C..svg" alt="巴黎圣日耳曼">
+            <h3>巴黎圣日耳曼 (PSG)</h3>
+            <p>保存为: <strong>psg.png</strong></p>
+        </div>
+        
+        <div class="team-icon">
+            <img src="https://upload.wikimedia.org/wikipedia/zh/4/47/FC_Barcelona_%28crest%29.svg" alt="巴塞罗那">
+            <h3>巴塞罗那 (Barcelona)</h3>
+            <p>保存为: <strong>barcelona.png</strong></p>
+        </div>
+        
+        <div class="team-icon">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/6/67/Borussia_Dortmund_logo.svg" alt="多特蒙德">
+            <h3>多特蒙德 (Dortmund)</h3>
+            <p>保存为: <strong>dortmund.png</strong></p>
+        </div>
+        
+        <div class="team-icon">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/0/05/FC_Internazionale_Milano_2021.svg" alt="国际米兰">
+            <h3>国际米兰 (Inter Milan)</h3>
+            <p>保存为: <strong>inter.png</strong></p>
+        </div>
+        
+        <div class="team-icon">
+            <img src="https://upload.wikimedia.org/wikipedia/zh/5/53/Arsenal_FC.svg" alt="阿森纳">
+            <h3>阿森纳 (Arsenal)</h3>
+            <p>保存为: <strong>arsenal.png</strong></p>
+        </div>
+        
+        <div class="team-icon">
+            <img src="https://upload.wikimedia.org/wikipedia/de/9/9f/Aston_Villa_logo.svg" alt="阿斯顿维拉">
+            <h3>阿斯顿维拉 (Aston Villa)</h3>
+            <p>保存为: <strong>astonvilla.png</strong></p>
+        </div>
+        
+        <div class="team-icon">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/3/3f/Placeholder_view_vector.svg" alt="占位图">
+            <h3>占位图 (Placeholder)</h3>
+            <p>保存为: <strong>placeholder.png</strong></p>
+        </div>
+    </div>
+    
+    <div class="instructions" style="margin-top: 30px;">
+        <h2>备用方法 - 内联图片</h2>
+        <p>如果上面的方法不起作用，您还可以尝试使用以下步骤：</p>
+        <ol>
+            <li>打开项目中的 images 文件夹</li>
+            <li>右键点击任意空白处，选择"新建"->"文本文档"</li>
+            <li>将文件重命名为所需的文件名（例如：mancity.png）</li>
+            <li>使用记事本打开该文件</li>
+            <li>去维基百科网站查找对应球队的图标页面</li>
+            <li>右键点击图标，选择"复制图片地址"</li>
+            <li>在浏览器中访问该地址</li>
+            <li>右键保存图片到您的 images 文件夹</li>
+        </ol>
+    </div>
+    
+    <h2 style="margin-top: 30px;">主要球队维基百科图标页面链接：</h2>
+    <ul>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Manchester_City_FC_badge.svg" target="_blank">曼城图标页面</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Logo_Real_Madrid.svg" target="_blank">皇马图标页面</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:FC_Bayern_M%C3%BCnchen_logo_(2017).svg" target="_blank">拜仁图标页面</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Paris_Saint-Germain_F.C..svg" target="_blank">巴黎圣日耳曼图标页面</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:FC_Barcelona_(crest).svg" target="_blank">巴萨图标页面</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Borussia_Dortmund_logo.svg" target="_blank">多特图标页面</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:FC_Internazionale_Milano_2021.svg" target="_blank">国米图标页面</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Arsenal_FC.svg" target="_blank">阿森纳图标页面</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Aston_Villa_logo.svg" target="_blank">阿斯顿维拉图标页面</a></li>
+    </ul>
+</body>
+</html> 

@@ -1,0 +1,172 @@
+{
+  "matches": {
+    "teams": [
+      {
+        "id": "team1",
+        "name": "曼城",
+        "logo": "images/Manchester_City_FC_badge.svg"
+      },
+      {
+        "id": "team2",
+        "name": "皇马",
+        "logo": "images/Logo_Real_Madrid.svg"
+      },
+      {
+        "id": "team3",
+        "name": "拜仁",
+        "logo": "images/FC_Bayern_München_logo_(2017).svg"
+      },
+      {
+        "id": "team4",
+        "name": "巴黎",
+        "logo": "images/Paris_Saint-Germain_F.C..svg"
+      },
+      {
+        "id": "team5",
+        "name": "巴萨",
+        "logo": "images/FC_Barcelona_(crest).svg"
+      },
+      {
+        "id": "team6",
+        "name": "多特",
+        "logo": "images/Borussia_Dortmund_logo.svg"
+      },
+      {
+        "id": "team7",
+        "name": "国米",
+        "logo": "images/FC_Internazionale_Milano_2021.svg"
+      },
+      {
+        "id": "team8",
+        "name": "阿森纳",
+        "logo": "images/Arsenal_FC.svg"
+      },
+      {
+        "id": "team9",
+        "name": "维拉",
+        "logo": "images/Aston_Villa_logo.svg"
+      }
+    ],
+    "matches": [
+      {
+        "id": "quarterfinal1",
+        "round": "quarterfinal",
+        "position": 1,
+        "team1": {
+          "id": "team2",
+          "name": "皇马",
+          "logo": "images/Logo_Real_Madrid.svg"
+        },
+        "team2": {
+          "id": "team8",
+          "name": "阿森纳",
+          "logo": "images/Arsenal_FC.svg"
+        },
+        "winner": "team8"
+      },
+      {
+        "id": "quarterfinal2",
+        "round": "quarterfinal",
+        "position": 2,
+        "team1": {
+          "id": "team9",
+          "name": "维拉",
+          "logo": "images/Aston_Villa_logo.svg"
+        },
+        "team2": {
+          "id": "team4",
+          "name": "巴黎",
+          "logo": "images/Paris_Saint-Germain_F.C..svg"
+        },
+        "winner": "team4"
+      },
+      {
+        "id": "quarterfinal3",
+        "round": "quarterfinal",
+        "position": 3,
+        "team1": {
+          "id": "team5",
+          "name": "巴萨",
+          "logo": "images/FC_Barcelona_(crest).svg"
+        },
+        "team2": {
+          "id": "team6",
+          "name": "多特",
+          "logo": "images/Borussia_Dortmund_logo.svg"
+        },
+        "winner": "team5"
+      },
+      {
+        "id": "quarterfinal4",
+        "round": "quarterfinal",
+        "position": 4,
+        "team1": {
+          "id": "team3",
+          "name": "拜仁",
+          "logo": "images/FC_Bayern_München_logo_(2017).svg"
+        },
+        "team2": {
+          "id": "team7",
+          "name": "国米",
+          "logo": "images/FC_Internazionale_Milano_2021.svg"
+        },
+        "winner": "team3"
+      },
+      {
+        "id": "semifinal1",
+        "round": "semifinal",
+        "position": 1,
+        "team1": {
+          "id": "team8",
+          "name": "阿森纳",
+          "logo": "images/Arsenal_FC.svg"
+        },
+        "team2": {
+          "id": "team4",
+          "name": "巴黎",
+          "logo": "images/Paris_Saint-Germain_F.C..svg"
+        },
+        "winner": "team8"
+      },
+      {
+        "id": "semifinal2",
+        "round": "semifinal",
+        "position": 2,
+        "team1": {
+          "id": "team5",
+          "name": "巴萨",
+          "logo": "images/FC_Barcelona_(crest).svg"
+        },
+        "team2": {
+          "id": "team3",
+          "name": "拜仁",
+          "logo": "images/FC_Bayern_München_logo_(2017).svg"
+        },
+        "winner": null
+      },
+      {
+        "id": "final",
+        "round": "final",
+        "position": 1,
+        "team1": {
+          "id": "team8",
+          "name": "阿森纳",
+          "logo": "images/Arsenal_FC.svg"
+        },
+        "team2": {
+          "id": "team5",
+          "name": "巴萨",
+          "logo": "images/FC_Barcelona_(crest).svg"
+        },
+        "winner": null
+      }
+    ],
+    "champion": {
+      "id": "team5",
+      "name": "巴萨",
+      "logo": "images/FC_Barcelona_(crest).svg"
+    }
+  },
+  "timestamp": "2025-03-13T18:39:00.562Z",
+  "version": "1.0"
+}

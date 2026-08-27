@@ -1,0 +1,259 @@
+/* 全局样式 */
+body {
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* 侧边栏样式 */
+.sidebar {
+    background-color: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.info-card {
+    text-align: center;
+    padding: 20px 0;
+    position: relative;
+    background: linear-gradient(to bottom, #f9f9f9, #ffffff);
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.info-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 15px;
+    border: 4px solid #ffffff;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+}
+
+.avatar:hover {
+    transform: scale(1.05);
+    border-color: #0d6efd;
+}
+
+#bloggerName {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #333;
+    margin-top: 10px;
+    margin-bottom: 5px;
+}
+
+#bloggerDesc {
+    color: #666;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    padding: 0 15px;
+    margin-bottom: 15px;
+}
+
+.social-links {
+    margin-top: 15px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.social-links a {
+    color: #6c757d;
+    font-size: 1.2rem;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #f8f9fa;
+}
+
+.social-links a:hover {
+    color: #ffffff;
+    background-color: #0d6efd;
+    transform: translateY(-3px);
+}
+
+.tags-section {
+    margin-top: 30px;
+}
+
+.tags-list {
+    margin-top: 10px;
+}
+
+.tag-item {
+    display: inline-block;
+    background-color: #e9ecef;
+    color: #495057;
+    padding: 5px 10px;
+    border-radius: 20px;
+    margin: 5px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.tag-item:hover {
+    background-color: #dee2e6;
+}
+
+.tag-item.active {
+    background-color: #0d6efd;
+    color: white;
+}
+
+/* 主内容区样式 */
+.main-content {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.navbar {
+    padding: 10px 20px;
+    margin-bottom: 20px;
+}
+
+.content-area {
+    background-color: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    min-height: 600px;
+}
+
+/* 帖子卡片样式 */
+.post-card {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    padding: 20px;
+    margin-bottom: 20px;
+    transition: transform 0.2s;
+}
+
+.post-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.post-title {
+    font-size: 1.4rem;
+    margin-bottom: 10px;
+    color: #212529;
+}
+
+.post-meta {
+    color: #6c757d;
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+}
+
+.post-tags {
+    margin-top: 10px;
+}
+
+.post-tag {
+    display: inline-block;
+    background-color: #e9ecef;
+    color: #495057;
+    padding: 3px 8px;
+    border-radius: 15px;
+    margin-right: 5px;
+    font-size: 0.8rem;
+}
+
+/* 帖子详情样式 */
+.post-detail-title {
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+
+.post-detail-meta {
+    color: #6c757d;
+    margin-bottom: 20px;
+}
+
+.post-detail-content {
+    line-height: 1.7;
+    margin-bottom: 30px;
+}
+
+/* 代码高亮样式修正 */
+pre {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    overflow-x: auto;
+}
+
+code {
+    font-family: 'Courier New', Courier, monospace;
+}
+
+/* 留言区样式 */
+.comments-section {
+    margin-top: 40px;
+    border-top: 1px solid #dee2e6;
+    padding-top: 20px;
+}
+
+.comment-item {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.comment-meta {
+    color: #6c757d;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+}
+
+.comment-content {
+    line-height: 1.5;
+}
+
+/* 动态列表样式 */
+.activity-item {
+    padding: 15px;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-time {
+    color: #6c757d;
+    font-size: 0.85rem;
+}
+
+/* 响应式样式 */
+@media (max-width: 768px) {
+    .sidebar {
+        margin-bottom: 20px;
+    }
+    
+    .info-card {
+        padding: 10px 0;
+    }
+    
+    .avatar {
+        width: 80px;
+        height: 80px;
+    }
+} 

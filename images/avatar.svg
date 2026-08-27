@@ -1,0 +1,16 @@
+<svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景圆形 -->
+  <circle cx="100" cy="100" r="100" fill="url(#gradient)"/>
+  
+  <!-- 渐变背景 -->
+  <defs>
+    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4facfe"/>
+      <stop offset="100%" stop-color="#00f2fe"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- 头像人物图标 -->
+  <path d="M100 50 C 70 50, 60 80, 60 100 C 60 120, 80 140, 100 140 C 120 140, 140 120, 140 100 C 140 80, 130 50, 100 50 Z" fill="white" opacity="0.9"/>
+  <circle cx="100" cy="85" r="25" fill="white" opacity="0.9"/>
+</svg> 

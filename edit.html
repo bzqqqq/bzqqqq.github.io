@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>博客内容编辑器</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/highlight.js@11.7.0/styles/github.min.css" rel="stylesheet">
+    <style>
+        body {
+            padding-top: 20px;
+            padding-bottom: 20px;
+        }
+        
+        .preview-area {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 20px;
+            min-height: 300px;
+        }
+        
+        textarea {
+            font-family: 'Courier New', Courier, monospace;
+        }
+        
+        pre {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        
+        code {
+            font-family: 'Courier New', Courier, monospace;
+        }
+        
+        .editor-container {
+            display: flex;
+            height: calc(100vh - 150px);
+        }
+        
+        .editor-left, .editor-right {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 15px;
+        }
+        
+        .editor-right {
+            border-left: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 class="mb-4">博客内容离线编辑器</h2>
+        
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="editType" class="form-label">编辑类型</label>
+                    <select class="form-select" id="editType">
+                        <option value="post">帖子</option>
+                        <option value="profile">个人资料</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3" id="postSelector">
+                    <label for="postSelect" class="form-label">选择帖子</label>
+                    <select class="form-select" id="postSelect">
+                        <option value="new">新建帖子</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <div id="postEditor" class="mb-4">
+            <div class="mb-3">
+                <label for="postTitle" class="form-label">标题</label>
+                <input type="text" class="form-control" id="postTitle">
+            </div>
+            <div class="mb-3">
+                <label for="postTags" class="form-label">标签 (用逗号分隔)</label>
+                <input type="text" class="form-control" id="postTags">
+            </div>
+            
+            <div class="editor-container">
+                <div class="editor-left">
+                    <div class="mb-3">
+                        <label for="postContent" class="form-label">内容 (Markdown)</label>
+                        <textarea class="form-control" id="postContent" rows="20" style="height: calc(100% - 40px);"></textarea>
+                    </div>
+                </div>
+                <div class="editor-right">
+                    <div class="mb-3">
+                        <label class="form-label">预览</label>
+                        <div class="preview-area" id="contentPreview"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="profileEditor" class="mb-4" style="display: none;">
+            <div class="mb-3">
+                <label for="profileName" class="form-label">名称</label>
+                <input type="text" class="form-control" id="profileName">
+            </div>
+            <div class="mb-3">
+                <label for="profileDesc" class="form-label">简介</label>
+                <textarea class="form-control" id="profileDesc" rows="3"></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="profileAvatar" class="form-label">头像URL</label>
+                <input type="text" class="form-control" id="profileAvatar">
+            </div>
+            <div class="mb-3">
+                <label for="profileGithub" class="form-label">GitHub链接</label>
+                <input type="text" class="form-control" id="profileGithub">
+            </div>
+            <div class="mb-3">
+                <label for="profileWeibo" class="form-label">微博链接</label>
+                <input type="text" class="form-control" id="profileWeibo">
+            </div>
+            <div class="mb-3">
+                <label for="profileEmail" class="form-label">电子邮件</label>
+                <input type="email" class="form-control" id="profileEmail">
+            </div>
+        </div>
+        
+        <div class="d-flex justify-content-between">
+            <div>
+                <button class="btn btn-primary" id="saveBtn">保存</button>
+                <button class="btn btn-secondary" id="exportBtn">导出数据</button>
+                <button class="btn btn-success" id="importBtn">导入数据</button>
+            </div>
+            <div>
+                <a href="index.html" class="btn btn-outline-secondary">返回博客</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 导入数据对话框 -->
+    <div class="modal fade" id="importModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">导入数据</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="importData" class="form-label">粘贴要导入的JSON数据</label>
+                        <textarea class="form-control" id="importData" rows="10"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="confirmImportBtn">导入</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.7.0/lib/core.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.7.0/lib/languages/javascript.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.7.0/lib/languages/python.min.js"></script>
+    <script src="edit.js"></script>
+</body>
+</html>
